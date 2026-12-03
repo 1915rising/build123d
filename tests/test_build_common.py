@@ -102,6 +102,11 @@ class TestFlattenSequence(unittest.TestCase):
             flatten_sequence("a", (1.0, 2.0, 3.0), "e"), ["a", (1.0, 2.0, 3.0), "e"]
         )
 
+    def test_list_points(self):
+        # Lists of numbers are points too (#534), not sequences to flatten
+        self.assertListEqual(flatten_sequence([0, -5], [0, 5]), [[0, -5], [0, 5]])
+        self.assertListEqual(flatten_sequence([[0, -5], [0, 5]]), [[0, -5], [0, 5]])
+
     def test_group_slice(self):
         with BuildSketch() as s3:
             Circle(55 / 2 + 3)

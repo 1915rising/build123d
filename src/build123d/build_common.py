@@ -124,9 +124,11 @@ logger = logging.getLogger("build123d")
 
 
 def _is_point(obj):
-    """Identify points as tuples of numbers"""
-    return isinstance(obj, tuple) and all(
-        isinstance(item, (int, float)) for item in obj
+    """Identify points as tuples or lists of numbers"""
+    return (
+        isinstance(obj, (tuple, list))
+        and len(obj) > 0
+        and all(isinstance(item, (int, float)) for item in obj)
     )
 
 

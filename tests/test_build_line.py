@@ -142,6 +142,12 @@ class BuildLineTests(unittest.TestCase):
         self.assertAlmostEqual(bz.wires()[0].length, 225.98661946375782, 5)
         self.assertTrue(isinstance(b1, Edge))
 
+    def test_bezier_list_points(self):
+        # Points given as lists behave the same as tuples (#534)
+        with BuildLine():
+            b1 = Bezier([0, -5], [0, 5])
+        self.assertAlmostEqual(b1.length, 10.0, 5)
+
     def test_bspline(self):
         control_points = [(0, 0), (1, 1), (2, 0)]
         knots = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
