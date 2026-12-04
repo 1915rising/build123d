@@ -58,6 +58,7 @@ import copy
 from collections.abc import Iterable, Iterator, Sequence
 from itertools import combinations
 from os import PathLike, fspath
+from pathlib import Path
 from typing import ClassVar
 from typing_extensions import Self, deprecated
 
@@ -247,12 +248,22 @@ class Compound(Mixin3D[TopoDS_Compound]):
         Returns:
             tuple[str, str, Font_SystemFont]: resolved font name, resolved font
                 path, and OpenCascade system font
+
+        Raises:
+            FileNotFoundError: the given font_path does not exist
+            ValueError: the given font_path exists but is not a loadable font
         """
         requested_path = fspath(font_path) if font_path is not None else None
         manager = FontManager()
 
-        if requested_path and manager.check_font(requested_path):  # pragma: no cover
+        if requested_path is not None:
+            if not Path(requested_path).is_file():
+                raise FileNotFoundError(f"font_path does not exist: {requested_path}")
+            if manager.check_font(requested_path) is None:  # pragma: no cover
+                raise ValueError(f"font_path is not a loadable font: {requested_path}")
             face_names = manager.register_font(requested_path, True, False)
+            if not face_names:  # pragma: no cover
+                raise ValueError(f"font_path is not a loadable font: {requested_path}")
             selected_name = font if font in face_names else face_names[0]
         else:
             selected_name = font

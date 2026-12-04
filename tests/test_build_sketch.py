@@ -567,6 +567,20 @@ class TestBuildSketchObjects(unittest.TestCase):
         self.assertFalse(hasattr(compound, "font"))
         self.assertFalse(hasattr(compound, "font_path"))
 
+    def test_text_bad_font_path(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            missing = os.path.join(tmp_dir, "NoSuchFont.ttf")
+            with self.assertRaises(FileNotFoundError):
+                Text("test", 2, font_path=missing)
+            with self.assertRaises(FileNotFoundError):
+                Compound.make_text("test", 2, font_path=missing)
+
+            corrupt = os.path.join(tmp_dir, "corrupt.ttf")
+            with open(corrupt, "wb") as f:
+                f.write(b"not a font")
+            with self.assertRaises(ValueError):
+                Text("test", 2, font_path=corrupt)
+
     def test_text_singleline(self):
         font_size = 10
         singleline = Text("test", font_size, "singleline")
