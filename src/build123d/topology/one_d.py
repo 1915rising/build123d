@@ -1139,6 +1139,8 @@ class Mixin1D(Shape[TOPODS]):
                     [line.position_at(i / (num_points - 1)) for i in range(num_points)]
                 )
             points = list(set(points))  # unique points
+            if len(points) < 3:
+                return None  # too few distinct points to fix a plane (#1639)
             extreme_areas = {}
             for subset in combinations(points, 3):
                 vector1 = subset[1] - subset[0]
@@ -2045,6 +2047,11 @@ class Mixin1D(Shape[TOPODS]):
             BRepLib.BuildCurves3d_s(edge, TOLERANCE)
         for edge in hidden_edges:
             BRepLib.BuildCurves3d_s(edge, TOLERANCE)
+
+        # Drop near-zero-length edges (#1639): the cleanup below cannot
+        # handle them, and they draw nothing at this tolerance
+        visible_edges = [e for e in visible_edges if Edge(e).length > TOLERANCE]
+        hidden_edges = [e for e in hidden_edges if Edge(e).length > TOLERANCE]
 
         # convert to native shape objects, as lines, circles and ellipses
         # where the kernel returned those as splines
